@@ -1,0 +1,10 @@
+.env
+database.db
+__pycache__/
+*.pyc
+agent_venv/
+README.docx
+.DS_Store
+~$*
+*.db
+venv/

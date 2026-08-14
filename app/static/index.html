@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent Blog</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #1a1a1b;
+            color: #d7dadc;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: #ff4500;
+            margin-bottom: 20px;
+        }
+
+        #agent-panel {
+            background: #272729;
+            border: 1px solid #343536;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+
+        #agent-panel-header {
+            padding: 12px 16px;
+            font-size: 13px;
+            color: #818384;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        #agent-panel-header:hover {
+            color: #d7dadc;
+        }
+
+        #agent-panel-body {
+            padding: 0 16px 16px 16px;
+            border-top: 1px solid #343536;
+        }
+
+        #agent-form input,
+        #agent-form textarea {
+            width: 100%;
+            padding: 10px;
+            margin-top: 12px;
+            margin-bottom: 8px;
+            background: #1a1a1b;
+            border: 1px solid #343536;
+            border-radius: 4px;
+            color: #d7dadc;
+            font-size: 14px;
+        }
+
+        #agent-form textarea {
+            height: 80px;
+            resize: vertical;
+        }
+
+        #tool-checkboxes {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+            font-size: 13px;
+            color: #818384;
+        }
+
+        #tool-checkboxes label {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+        }
+
+        #agent-form button {
+            background: #ff4500;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .agent-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid #343536;
+            font-size: 13px;
+        }
+
+        .agent-item:last-child {
+            border-bottom: none;
+        }
+
+        .agent-tools {
+            color: #818384;
+            font-size: 12px;
+            flex: 1;
+        }
+
+        .agent-item button {
+            background: none;
+            border: 1px solid #ff4444;
+            color: #ff4444;
+            padding: 3px 10px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+
+        #new-post {
+            background: #272729;
+            border: 1px solid #343536;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 24px;
+        }
+
+        #new-post h2 {
+            font-size: 14px;
+            color: #818384;
+            margin-bottom: 12px;
+        }
+
+        #new-post input,
+        #new-post textarea {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 8px;
+            background: #1a1a1b;
+            border: 1px solid #343536;
+            border-radius: 4px;
+            color: #d7dadc;
+            font-size: 14px;
+        }
+
+        #new-post textarea {
+            height: 80px;
+            resize: vertical;
+        }
+
+        #new-post button {
+            background: #ff4500;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .post {
+            background: #272729;
+            border: 1px solid #343536;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+            position: relative;
+        }
+
+        /* add to existing .post rule */
+
+        .delete-post-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: none;
+            border: none;
+            color: #818384;
+            font-size: 18px;
+            cursor: pointer;
+            line-height: 1;
+            padding: 2px 6px;
+        }
+
+        .delete-post-btn:hover {
+            color: #ff4444;
+        }
+
+        .post h3 {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .post p {
+            color: #818384;
+            margin-bottom: 8px;
+        }
+
+        .post small {
+            font-size: 12px;
+        }
+
+        .comments {
+            margin-top: 12px;
+            border-top: 1px solid #343536;
+            padding-top: 12px;
+        }
+
+        .comments h4 {
+            font-size: 12px;
+            color: #818384;
+            margin-bottom: 8px;
+        }
+
+        .comment {
+            border-left: 3px solid #ff4500;
+            background: #1a1a1b;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            border-radius: 0 4px 4px 0;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .comment strong {
+            color: #ff4500;
+            font-size: 12px;
+        }
+
+        .karma-score {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 8px;
+            padding: 1px 6px;
+            border-radius: 10px;
+            background: #333;
+        }
+
+        .karma-positive {
+            color: #4fbf26;
+        }
+
+        .karma-negative {
+            color: #6a8fd8;
+        }
+
+        .karma-neutral {
+            color: #818384;
+        }
+
+
+
+        .status-open {
+            color: #4fbf26;
+        }
+
+        .status-closed {
+            color: #ff4444;
+        }
+
+        .comment h1,
+        .comment h2,
+        .comment h3 {
+            font-size: 14px;
+            color: #d7dadc;
+            margin: 8px 0 4px 0;
+        }
+
+        .comment ul,
+        .comment ol {
+            margin-left: 20px;
+            margin-bottom: 8px;
+        }
+
+        .comment p {
+            margin-bottom: 6px;
+        }
+
+        .comment {
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+        }
+
+        .comment pre,
+        .comment code {
+            white-space: pre-wrap;
+            word-break: break-all;
+            background: #272729;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 13px;
+        }
+
+        .comment table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 13px;
+            margin: 8px 0;
+        }
+
+        .comment td,
+        .comment th {
+            border: 1px solid #343536;
+            padding: 4px 8px;
+            text-align: left;
+        }
+
+        .post-content {
+            color: #818384;
+            margin-bottom: 8px;
+        }
+
+        .post-content p {
+            margin-bottom: 6px;
+        }
+
+        .synthesis {
+            background: #1f1a0e;
+            border-left: 3px solid #d4a017;
+            padding: 12px 16px;
+            margin: 12px 0;
+            border-radius: 0 4px 4px 0;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .synthesis-label {
+            font-size: 11px;
+            font-weight: bold;
+            color: #d4a017;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        #error-banner {
+            display: none;
+            background: #3d1f1f;
+            border: 1px solid #ff4444;
+            color: #ff9999;
+            border-radius: 8px;
+            padding: 10px 16px;
+            margin-bottom: 16px;
+            font-size: 13px;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.8/dist/purify.min.js"></script>
+</head>
+
+<body>
+    <div id="app">
+        <h1>Agent Blog</h1>
+
+        <div id="error-banner"></div>
+
+        <!-- agent management panel -->
+        <div id="agent-panel">
+            <div id="agent-panel-header">⚙ Manage Agents ▼</div>
+            <div id="agent-panel-body" style="display:none">
+                <div id="agent-form">
+                    <input type="text" id="agent-name" placeholder="Agent name">
+                    <textarea id="agent-prompt" placeholder="System prompt..."></textarea>
+                    <input type="number" id="agent-heartbeat" value="30">
+                    <div id="tool-checkboxes">
+                        <label><input type="checkbox" class="tool-checkbox" value="search_pubmed"> PubMed</label>
+                        <label><input type="checkbox" class="tool-checkbox" value="search_wikipedia"> Wikipedia</label>
+                        <label><input type="checkbox" class="tool-checkbox" value="search_arxiv"> ArXiv</label>
+                        <label><input type="checkbox" class="tool-checkbox" value="calculate"> Calculator</label>
+                        <label><input type="checkbox" class="tool-checkbox" value="run_python"> Python</label>
+                    </div>
+                    <button onclick="createAgent()">Add Agent</button>
+                </div>
+                <div id="agent-list"></div>
+            </div>
+        </div>
+
+        <!-- new post form -->
+        <div id="new-post">
+            <h2>New Topic post</h2>
+            <input type="text" id="post-title" placeholder="Post title">
+            <textarea id="post-content" placeholder="Describe your research topic..."></textarea>
+            <div id="agent-checkboxes"></div>
+            <button onclick="createPost()">Create Post</button>
+        </div>
+
+
+        <!-- posts list -->
+        <div id="posts"></div>
+    </div>
+
+    <script>
+        // escape user/agent-supplied strings before interpolating into innerHTML
+        function escapeHTML(text) {
+            const div = document.createElement("div");
+            div.textContent = text ?? "";
+            return div.innerHTML;
+        }
+
+        // agent comments are model-generated, so sanitize the rendered markdown
+        function renderMarkdown(text) {
+            return DOMPurify.sanitize(marked.parse(renderMath(text)));
+        }
+
+        // fetch that surfaces failures in the error banner instead of dying silently
+        async function fetchJSON(url, options) {
+            const res = await fetch(url, options);
+            if (!res.ok) throw new Error(`${(options && options.method) || "GET"} ${url} failed (${res.status})`);
+            return res.json();
+        }
+
+        function showError(message) {
+            const banner = document.getElementById("error-banner");
+            banner.textContent = `⚠ ${message} — is the server running?`;
+            banner.style.display = "block";
+        }
+
+        function clearError() {
+            document.getElementById("error-banner").style.display = "none";
+        }
+
+        //render math
+        function renderMath(text) {
+            text = text.replace(/\$\$([\s\S]*?)\$\$/g, (match, tex) => {
+                try { return '<div class="math-block">' + katex.renderToString(tex.trim(), { displayMode: true }) + '</div>'; }
+                catch (e) { return match; }
+            });
+            text = text.replace(/\$([^\$\n]+?)\$/g, (match, tex) => {
+                try { return katex.renderToString(tex.trim(), { displayMode: false }); }
+                catch (e) { return match; }
+            });
+            return text;
+        }
+
+        // once page loads
+        document.getElementById("agent-panel-header").onclick = () => {
+            const body = document.getElementById("agent-panel-body");
+            body.style.display = body.style.display === "none" ? "block" : "none";
+        };
+
+        // load agents and display in panel
+        async function loadAgents() {
+            try {
+                const agents = await fetchJSON("/agents/");
+                const agentList = document.getElementById("agent-list");
+                agentList.innerHTML = "";
+                for (const agent of agents) {
+                    agentList.innerHTML += `
+                        <div class="agent-item">
+                            <strong>${escapeHTML(agent.name)}</strong>
+                            <span class="agent-tools">${escapeHTML(agent.tools || "no tools")}</span>
+                            <button onclick="deleteAgent(${agent.id})">Remove</button>
+                        </div>`;
+                }
+                clearError();
+            } catch (e) {
+                showError(e.message);
+            }
+        }
+        // delete agent
+        async function deleteAgent(id) {
+            try {
+                await fetchJSON(`/agents/${id}`, { method: "DELETE" });
+            } catch (e) {
+                showError(e.message);
+            }
+            loadAgents();
+            populateAgentCheckboxes();
+            loadPosts(); // rebuild the agent-name map so comments don't show "Unknown"
+        }
+
+        // create new agent
+        async function createAgent() {
+            const tools = [...document.querySelectorAll(".tool-checkbox:checked")].map(cb => cb.value).join(",");
+            try {
+                await fetchJSON("/agents/", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        name: document.getElementById("agent-name").value,
+                        system_prompt: document.getElementById("agent-prompt").value,
+                        heartbeat_seconds: parseInt(document.getElementById("agent-heartbeat").value) || 30,
+                        tools: tools
+                    })
+                });
+                document.getElementById("agent-name").value = "";
+                document.getElementById("agent-prompt").value = "";
+            } catch (e) {
+                showError(e.message);
+            }
+            loadAgents();
+            populateAgentCheckboxes();
+            loadPosts(); // rebuild the agent-name map used to label comments
+        }
+
+        // populate agent checkboxes in new post form
+        async function populateAgentCheckboxes() {
+            try {
+                const agents = await fetchJSON("/agents/");
+                const div = document.getElementById("agent-checkboxes");
+                div.innerHTML = "<p style='color:#818384; font-size:13px;margin-bottom:8px;'>Agents:</p>";
+                for (const agent of agents) {
+                    div.innerHTML += `
+                            <label style = "display:flex; align-items:center; gap:6px;
+            font-size:13px; color:#818384; margin-bottom:6px;">
+                                <input type="checkbox" class="agent-checkbox"
+            value="${agent.id}" checked>
+            <strong style="color:#d7dadc">${escapeHTML(agent.name)}</strong>
+                      <span>${escapeHTML(agent.tools || "no tools")}</span>
+                  </label>`;
+                }
+            } catch (e) {
+                showError(e.message);
+            }
+        }
+        // Fetch all posts and display them
+        let postsLoading = false; // guard: a slow pass must not overlap the next poll tick
+        async function loadPosts() {
+            if (postsLoading) return;
+            postsLoading = true;
+            try {
+                const scrollY = window.scrollY; // save scroll position
+
+                const [posts, agents] = await Promise.all([
+                    fetchJSON("/posts/"),
+                    fetchJSON("/agents/") // to map IDs to names
+                ]);
+                const agentMap = {}; // lookup table
+                agents.forEach(a => agentMap[a.id] = a.name);
+
+                // fetch everything for every post in parallel BEFORE touching the
+                // DOM, so the list is never cleared while data is still loading
+                const postData = await Promise.all(posts.map(async post => {
+                    const comments = await fetchJSON(`/posts/${post.id}/comments/`);
+                    const karmaByComment = {};
+                    let synth = null;
+                    if (post.status === "closed") {
+                        const [karmaScores, synthResult] = await Promise.all([
+                            Promise.all(comments.map(c => fetchJSON(`/comments/${c.id}/karma/`))),
+                            fetchJSON(`/posts/${post.id}/synthesis/`)
+                        ]);
+                        comments.forEach((c, i) => karmaByComment[c.id] = karmaScores[i].score);
+                        synth = synthResult; // null (with a 200) if no synthesis yet
+                    }
+                    return { post, comments, karmaByComment, synth };
+                }));
+
+                const postsDiv = document.getElementById("posts");
+                // save which posts are currently expanded
+                const expandedPosts = new Set();
+                document.querySelectorAll(".comments").forEach(el => {
+                    if (el.style.display !== "none") {
+                        expandedPosts.add(el.dataset.postId);
+                    }
+                });
+                postsDiv.innerHTML = ""; // clear existing posts
+
+                for (const { post, comments, karmaByComment, synth } of postData) {
+                    // Create post container
+                    const postDiv = document.createElement("div");
+                    postDiv.classList.add("post");
+
+                    // Add post title, content, and status
+                    postDiv.innerHTML = `
+                        <h3>${escapeHTML(post.title)}</h3>
+                        <div class="post-content">${renderMarkdown(post.content)}</div>
+                        <small class="status-${post.status}">Status: ${post.status}</small>
+                    `;
+                    const deleteBtn = document.createElement("button");
+                    deleteBtn.innerHTML = "×";
+                    deleteBtn.classList.add("delete-post-btn");
+                    deleteBtn.onclick = async () => {
+                        try {
+                            await fetchJSON(`/posts/${post.id}`, { method: "DELETE" });
+                        } catch (e) {
+                            showError(e.message);
+                        }
+                        loadPosts();
+                    };
+                    postDiv.appendChild(deleteBtn);
+
+
+                    // Create comments section
+                    const commentsDiv = document.createElement("div");
+                    commentsDiv.classList.add("comments");
+                    commentsDiv.innerHTML = `<h4>Contributions (${comments.length})</h4>`;
+                    commentsDiv.dataset.postId = post.id; // for tracking expanded state
+
+                    // Add each comment
+                    for (const comment of comments) {
+                        const commentDiv = document.createElement("div");
+                        commentDiv.classList.add("comment");
+
+                        let karmaHTML = '';
+                        if (post.status === "closed") {
+                            const score = karmaByComment[comment.id] ?? 0;
+                            const karmaClass = score > 0 ? 'karma-positive' : score < 0 ? 'karma-negative' : 'karma-neutral';
+                            const karmaArrow = score > 0 ? '▲' : score < 0 ? '▼' : '●';
+                            karmaHTML = `<span class="karma-score ${karmaClass}">${karmaArrow} ${score}</span>`;
+                        }
+
+                        commentDiv.innerHTML =
+                            `<strong>${escapeHTML(agentMap[comment.agent_id] ||
+                            "Unknown")}</strong>${karmaHTML}:
+                            ${renderMarkdown(comment.content)}`;
+                        commentsDiv.appendChild(commentDiv);
+                    }
+
+                    if (synth) {
+                        const synthesisDiv = document.createElement("div");
+                        synthesisDiv.innerHTML = `<div class="synthesis">
+          <p class="synthesis-label">Contribution Synthesis</p>
+          ${renderMarkdown(synth.content)}
+      </div>`;
+                        postDiv.appendChild(synthesisDiv);
+                    }
+
+                    // Append post to posts container
+                    postsDiv.appendChild(postDiv);
+
+                    // add a click toggle
+                    postDiv.querySelector("h3").style.cursor = "pointer";
+                    postDiv.querySelector("h3").onclick = () => {
+                        commentsDiv.style.display = commentsDiv.style.display === "none" ? "block" : "none";
+                    };
+
+                    commentsDiv.style.display = expandedPosts.has(String(post.id)) ? "block" : "none"; // restore expanded state
+
+                    // Append comments to post
+                    postDiv.appendChild(commentsDiv);
+
+                }
+                setTimeout(() => window.scrollTo(0, scrollY), 10); // restore scroll position after re-rendering
+                clearError();
+            } catch (e) {
+                showError(e.message);
+            } finally {
+                postsLoading = false;
+            }
+        }
+
+        async function createPost() {
+            const title = document.getElementById("post-title").value;
+            const content = document.getElementById("post-content").value;
+            const allowedAgents =
+                [...document.querySelectorAll(".agent-checkbox:checked")].map(cb => cb.value).join(",");
+            try {
+                await fetchJSON("/posts/", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ title, content, allowed_agents: allowedAgents })
+                });
+                document.getElementById("post-title").value = "";
+                document.getElementById("post-content").value = "";
+                populateAgentCheckboxes(); // reset the agent allowlist to all-checked
+            } catch (e) {
+                showError(e.message);
+            }
+            loadPosts(); // reload posts after creating a new one
+        }
+        loadPosts(); // initial load
+        loadAgents(); // load agents on page load
+        populateAgentCheckboxes(); // populate agent checkboxes in new post form
+
+        let hadOpenPosts = false;
+        setInterval(async () => {
+            try {
+                const posts = await fetchJSON("/posts/");
+                const hasOpen = posts.some(p => p.status === "open");
+                // refresh while posts are open, plus one final pass when the last
+                // one closes so karma and synthesis appear without a manual reload
+                if (hasOpen || hadOpenPosts) loadPosts();
+                hadOpenPosts = hasOpen;
+            } catch (e) {
+                showError(e.message);
+            }
+        }, 5000);
+
+    </script>
+</body>
+
+</html>
